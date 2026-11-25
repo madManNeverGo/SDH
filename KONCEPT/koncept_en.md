@@ -4,7 +4,7 @@ A web-based educational game built with React and TypeScript, inspired by Cisco 
 
 ---
 
-## 1. Project Structure
+##  Project Structure
 
 The architecture follows Feature-Sliced Design (FSD).
 
@@ -19,11 +19,11 @@ src/
 
 FSD rule: a layer may only import from layers below it (`pages → widgets → features → entities → shared`).
 
-Stack: Vite, React, TypeScript, xterm.js (terminal), react-rnd (for moving devices).
+Stack: Vite, React, TypeScript, xterm.js (terminal), react-rnd (for moving devices), react-router(for moving to levels(pages)).
 
----
 
-## 2. Network Model
+
+##  Network Model
 
 A level stores a list of devices, their positions, settings, interfaces, and connections between interfaces. Based on this data (IP address, subnet mask, gateway, DNS, VLAN, port status), the simulator determines whether devices can communicate with one another.
 
@@ -31,7 +31,7 @@ The game state stores a copy of the current level's network. The player modifies
 
 ---
 
-## 3. Simulation Logic
+##  Simulation Logic
 
 ### Connectivity Between Devices
 
@@ -45,14 +45,17 @@ A task (symptom) is considered solved when its conditions are met — that is, w
 
 The level is completed when all tasks have been solved. Conditions are checked after every settings change.
 
----
+## Page routing
 
-## 4. Terminal
+- for traveling between levels and menu use react-router
+
+##  Terminal
 
 - Implementation: xterm.js.
 - PCs, switches, routers, and servers all have terminals.
-- Double-clicking a device opens its terminal in a separate browser window.
-- The terminal window's content is rendered from the main window (using a React portal in `window.open`), so the network state is shared and there is no need for communication between windows. The window is opened by a double-click (a user action), so the browser's pop-up blocker allows it.//AI suggestion.
+- terminal window design would be inspainspired by Windows window design
+- Double-clicking a device opens its terminal.
+- terminal is dragable and resizable component like a window in OS(use for this react-rnd).
 - The terminal works with the current level's network: commands read and modify its state. The command parser is a separate module in `shared/lib`.
 
 ### PC Commands
@@ -81,13 +84,17 @@ All commands are recorded in the action log. Unknown commands display a clear er
 
 ---
 
-## 6. Menu
+##  Menu
 
-The menu is styled like a terminal, but there is no command input. The player only selects menu items using the ↑ / ↓ arrow keys and confirms a selection with Enter.
+The menu is a terminal(same what devices have. Also using xterm.js), but there is no command input. The player only selects menu items using the ↑ / ↓ arrow keys and confirms a selection with Enter.
+
+
+
+Background is white
 
 There should also be some kind of ASCII artwork, similar to screenFetch in Linux.
 
-If the menu is closed, it should open automatically again.
+cannot be closed
 
 Menu items:
 
@@ -100,9 +107,10 @@ Back — `Esc`. The menu is a terminal, just like the device configuration inter
 
 The results screen should also look like a terminal, just like the menu.
 
----
+cannot be closed
 
-## 7. Gameplay
+
+##  Gameplay
 
 1. The player opens the website → loading screen → menu.
 2. The player selects a level → network appearance animation.
@@ -118,9 +126,14 @@ A panel listing the current level's symptoms/tasks is always visible in the top-
 
 The timer starts after the network appearance animation finishes. During gameplay, a small HUD is also displayed with the timer, a hint button, and an exit-to-menu button.
 
----
+## UI in game
 
-## 8. Levels
+- on the left top corner - hint button and exit to menu button(`src\shared\assets\`)
+- on the right top corner - timer and really basic taskbar with no border, just text.
+- that all
+
+
+##  Levels
 
 At least 8 levels, with increasing difficulty. The table lists each symptom/task and its hidden cause.
 
@@ -145,9 +158,9 @@ Optional additions:
 
 ---
 
-## 9. Hint System
+##  Hint System
 
-- A Hint button is available on the level panel.
+- A Help button is available on the level panel.
 - Each level has several hints, progressing from general to specific:
   1. Which area to investigate
   2. Which command may help
@@ -158,18 +171,16 @@ Optional additions:
 
 ---
 
-## 10. Action Log
+##  Action Log
 
 The action log is recorded during gameplay but is shown only after the level is completed, on the results screen.
 
 Each entry includes the time elapsed since the start of the level:
 
 - Commands executed (device, command)
-- Hints used
 
----
 
-## 11. Scoring
+## Scoring
 
 The score depends on the time taken:
 
@@ -189,13 +200,13 @@ The best score for each level is saved in `localStorage`.
 
 ---
 
-## 12. Loading Screen
+##  Loading Screen
 
 A white screen with fade-in and fade-out animations.
 
 ---
 
-## 13. Workspace
+##  Workspace
 
 - White background.
 - Movement: hold and drag the middle mouse button.
@@ -205,24 +216,25 @@ A white screen with fade-in and fade-out animations.
 
 ---
 
-## 14. Objects
+##  Objects
 
-- Types: PC, server, switch, router. Icons are stored in the `assets` folder (`src/assets/`).
+- Types: PC, server, switch, router. Icons are stored in the `shared/assets` folder.
 - Devices can be moved with the mouse. Use the `react-rnd` library for this. Their positions are saved only for the duration of the level.
 - Double-clicking a device opens its terminal.
-- Devices are connected by cables; the set of connections is defined by the level. Cable types:
-  - Standard cable — transfers data between devices.
+- Devices are connected by cables that transfers data between devices; the set of connections is defined by the level.
 - The player cannot add or remove devices or cables.
 
 ---
 
-## 15. Animations
+##  Animations
 
 - Level opening: all objects initially appear at the same point, then rapidly spread out to their positions defined by the level (like an “explosion” effect).
 - The Hint and Exit to Menu buttons should have animations on hover and click.
 
 ---
 
-## 16. Design
+## Design
 
-- Font: Cascadia Mono
+- Font: Segoe
+-  minimalistic, black and white.
+
