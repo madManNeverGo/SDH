@@ -22,7 +22,6 @@ FSD rule: a layer may only import from layers below it (`pages → widgets → f
 Stack: Vite, React, TypeScript, xterm.js (terminal), react-rnd (for moving devices), react-router(for moving to levels(pages)).
 
 
-
 ##  Network Model
 
 A level stores a list of devices, their positions, settings, interfaces, and connections between interfaces. Based on this data (IP address, subnet mask, gateway, DNS, VLAN, port status), the simulator determines whether devices can communicate with one another.
@@ -56,6 +55,7 @@ The level is completed when all tasks have been solved. Conditions are checked a
 - terminal window design would be inspainspired by Windows window design
 - Double-clicking a device opens its terminal.
 - terminal is dragable and resizable component like a window in OS(use for this react-rnd).
+- its should have tab autocomplete like in other terminals
 - The terminal works with the current level's network: commands read and modify its state. The command parser is a separate module in `shared/lib`.
 
 ### PC Commands
@@ -70,8 +70,7 @@ The level is completed when all tasks have been solved. Conditions are checked a
 
 Commands in the switch and router CLI (a simplified Cisco-like mode):
 
-When `?` is entered, all available commands/parameters are displayed.
-
+- `?` display all commands/parametres
 - `enable`, `configure terminal`, `exit`
 - `interface <name>`
 - `ip address <ip> <mask>`
@@ -87,8 +86,6 @@ All commands are recorded in the action log. Unknown commands display a clear er
 ##  Menu
 
 The menu is a terminal(same what devices have. Also using xterm.js), but there is no command input. The player only selects menu items using the ↑ / ↓ arrow keys and confirms a selection with Enter.
-
-
 
 Background is white
 
@@ -112,11 +109,11 @@ cannot be closed
 
 ##  Gameplay
 
-1. The player opens the website → loading screen → menu.
+1. The player opens the website → menu.
 2. The player selects a level → network appearance animation.
 3. The player sees a list of symptoms/tasks in the top-right corner. The cause is not disclosed.
 4. The player tests connectivity between devices, checks their settings, and identifies the cause.
-5. The player fixes the settings using commands.
+5. The player fixes the settings.
 6. Once all tasks are solved, the level is completed.
 7. The results screen displays an explanation of the cause, the action log, and a time-based score.
 
@@ -200,7 +197,13 @@ The best score for each level is saved in `localStorage`.
 
 ---
 
-##  Loading Screen
+## transition Screen
+
+Screen that trigered when entering/exiting level.
+
+When entering level shows tasks.
+
+duration = 4 sec
 
 A white screen with fade-in and fade-out animations.
 
@@ -236,5 +239,5 @@ A white screen with fade-in and fade-out animations.
 ## Design
 
 - Font: Segoe
--  minimalistic, black and white.
+- Minimalistic, black and white.
 

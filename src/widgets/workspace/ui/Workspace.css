@@ -1,0 +1,60 @@
+.workspace {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111111;
+  font-family: "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif;
+}
+
+.workspace__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #ffffff;
+  cursor: default;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.workspace__viewport.is-panning {
+  cursor: grabbing;
+}
+
+.workspace__world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #e8e8e8 1px, transparent 1px);
+  background-size: 24px 24px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cable-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cable-layer__line {
+  stroke: #111111;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.cable-layer__port {
+  fill: #111111;
+  opacity: 0.8;
+}
+
+.workspace__windows {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}

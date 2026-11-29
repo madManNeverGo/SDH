@@ -1,0 +1,42 @@
+.terminal-session {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: #ffffff;
+}
+
+.terminal-session__screen {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 4px 8px 12px;
+  background: #ffffff;
+}
+
+.terminal-session__screen .xterm {
+  height: 100%;
+}
+
+.terminal-session__screen .xterm-viewport {
+  background-color: #ffffff;
+  scrollbar-color: #9a9a9a #ffffff;
+  scrollbar-width: thin;
+}
+
+.terminal-session__screen .xterm-viewport::-webkit-scrollbar {
+  width: 10px;
+}
+
+.terminal-session__screen .xterm-viewport::-webkit-scrollbar-track {
+  background: #ffffff;
+}
+
+.terminal-session__screen .xterm-viewport::-webkit-scrollbar-thumb {
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: #9a9a9a;
+}
+
