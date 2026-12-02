@@ -92,7 +92,7 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
     const viewport = viewportRef.current
     if (!viewport) return
     const handleWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) return
+      
       event.preventDefault()
       const rect = viewport.getBoundingClientRect()
       const pointerX = event.clientX - rect.left
@@ -262,6 +262,7 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
               onMove={handleDeviceMove}
               onOpenTerminal={openTerminal}
             />
+            
           ))}
         </div>
       </div>

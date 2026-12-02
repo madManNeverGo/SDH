@@ -3,15 +3,15 @@ import {
   useId,
   useImperativeHandle,
   useState,
-  type KeyboardEvent,
+  
   type Ref,
 } from 'react'
 import { Rnd } from 'react-rnd'
 import type { Device } from '../../../entities/device'
-import { DEVICE_ICONS, DEVICE_KIND_LABEL } from '../../../entities/device'
+import { DEVICE_KIND_LABEL } from '../../../entities/device'
 import type { NetworkState } from '../../../entities/network'
 import { TerminalSession } from '../../../features/terminal'
-import { clamp } from '../../../shared/lib'
+
 import './TerminalWindow.css'
 
 const TITLEBAR_HEIGHT = 38
@@ -91,7 +91,6 @@ export function TerminalWindow({
   const [minimized, setMinimized] = useState(false)
   const [maximized, setMaximized] = useState(false)
   const [focusRequest, setFocusRequest] = useState(1)
-  const [announcement, setAnnouncement] = useState('')
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -137,35 +136,8 @@ export function TerminalWindow({
     onFocus()
   }
 
-  const moveBy = (dx: number, dy: number) => {
-    if (maximized) return
-    const currentHeight = minimized ? MINIMIZED_HEIGHT : size.height
-    const maxX = Math.max(0, viewport.width - size.width)
-    const maxY = Math.max(0, viewport.height - currentHeight)
-    setPosition((current) => ({
-      x: clamp(current.x + dx, 0, maxX),
-      y: clamp(current.y + dy, 0, maxY),
-    }))
-    const direction = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down'
-    setAnnouncement(`Moved ${direction}.`)
-  }
 
-  const handleGripKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const step = 16
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      moveBy(-step, 0)
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      moveBy(step, 0)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      moveBy(0, -step)
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      moveBy(0, step)
-    }
-  }
+
 
   return (
     <Rnd
@@ -212,23 +184,6 @@ export function TerminalWindow({
             toggleMaximize()
           }}
         >
-          <button
-            type="button"
-            className="terminal-window__grip"
-            aria-label={`Move ${device.name} terminal window. Use the arrow keys to move it.`}
-            onKeyDown={handleGripKeyDown}
-            onClick={() => setFocusRequest((current) => current + 1)}
-          >
-            <svg viewBox="0 0 8 16" aria-hidden="true">
-              <circle cx="2" cy="3" r="1" />
-              <circle cx="6" cy="3" r="1" />
-              <circle cx="2" cy="8" r="1" />
-              <circle cx="6" cy="8" r="1" />
-              <circle cx="2" cy="13" r="1" />
-              <circle cx="6" cy="13" r="1" />
-            </svg>
-          </button>
-          <img className="terminal-window__icon" src={DEVICE_ICONS[device.kind]} alt="" />
           <div className="terminal-window__titles">
             <h2 id={titleId} className="terminal-window__title">
               {device.name}
@@ -279,10 +234,6 @@ export function TerminalWindow({
             focusRequest={focusRequest}
           />
         </div>
-        
-        <span className="visually-hidden" aria-live="polite">
-          {announcement}
-        </span>
       </section>
     </Rnd>
   )

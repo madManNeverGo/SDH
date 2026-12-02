@@ -9,26 +9,22 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 4px 8px 6px;
+  
   border: 1px solid transparent;
-  border-radius: 12px;
+  
   background: transparent;
   color: #111111;
   font: inherit;
   text-align: center;
   
   touch-action: none;
-  -webkit-user-select: none;
+  
   user-select: none;
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
 }
 
-.device-node__surface:hover {
-  /* background: #f4f4f4;
-  border-color: #d7d7d7; */
-}
 
 .device-node__surface:active {
   cursor: grabbing;
@@ -49,25 +45,15 @@
 .device-node__name {
   max-width: 100%;
   margin-top: 2px;
-  overflow: hidden;
+  
+  
   font-size: 13px;
-  font-weight: 650;
+  
   line-height: 1.2;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  
 }
 
-.device-node__kind {
-  max-width: 100%;
-  overflow: hidden;
-  color: #6a6a6a;
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .device-node__surface:hover .device-node__icon {

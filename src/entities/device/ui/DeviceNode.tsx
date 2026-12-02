@@ -49,17 +49,19 @@ export function DeviceNode({ device, zoom, onMove, onOpenTerminal }: DeviceNodeP
         onClick={(event) => {
           if (event.detail === 0) onOpenTerminal(device.id)
         }}
-        
+
       >
         <img
           className="device-node__icon"
           src={DEVICE_ICONS[device.kind]}
           alt=""
           draggable={false}
+          
         />
-        {/* <span className="device-node__name">{device.name}</span>
-        <span className="device-node__kind">{DEVICE_KIND_LABEL[device.kind]}</span> */}
+      <span className="device-node__name">{device.name}</span>
+      <span className="device-node__name">{DEVICE_KIND_LABEL[device.kind]}</span>
       </button>
     </Rnd>
+    
   )
 }

@@ -213,7 +213,7 @@ A white screen with fade-in and fade-out animations.
 
 - White background.
 - Movement: hold and drag the middle mouse button.
-- Zoom: `Ctrl` + mouse wheel.
+- Zoom: mouse wheel.
 - The workspace does not have to be infinite; it just needs to be sufficiently large.
 - Implementation: a container using `transform: translate/scale`, with an SVG layer for cables underneath the device layer. //AI suggestion.
 

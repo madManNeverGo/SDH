@@ -1,7 +1,7 @@
-import pcIcon from '../../../shared/assets/Pc.png'
-import routerIcon from '../../../shared/assets/Router.png'
+import pcIcon from '../../../shared/assets/pc.png'
+import routerIcon from '../../../shared/assets/router.png'
 import serverIcon from '../../../shared/assets/server.png'
-import switchIcon from '../../../shared/assets/Switch.png'
+import switchIcon from '../../../shared/assets/switch.png'
 import type { DeviceKind } from '../model/types'
 
 export const DEVICE_WIDTH = 132

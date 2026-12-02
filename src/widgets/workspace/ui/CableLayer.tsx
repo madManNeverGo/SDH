@@ -18,15 +18,6 @@ function centerOf(position: { x: number; y: number }): Point {
   }
 }
 
-function borderPoint(from: Point, to: Point): Point {
-  const dx = to.x - from.x
-  const dy = to.y - from.y
-  if (dx === 0 && dy === 0) return from
-  const scaleX = dx === 0 ? Number.POSITIVE_INFINITY : DEVICE_WIDTH / 2 / Math.abs(dx)
-  const scaleY = dy === 0 ? Number.POSITIVE_INFINITY : DEVICE_HEIGHT / 2 / Math.abs(dy)
-  const scale = Math.min(scaleX, scaleY)
-  return { x: from.x + dx * scale, y: from.y + dy * scale }
-}
 
 export function CableLayer({ network }: { network: NetworkState }) {
   return (
@@ -42,10 +33,9 @@ export function CableLayer({ network }: { network: NetworkState }) {
         const from = network.devices.find((device) => device.id === link.from.deviceId)
         const to = network.devices.find((device) => device.id === link.to.deviceId)
         if (!from || !to) return null
-        const fromCenter = centerOf(from.position)
-        const toCenter = centerOf(to.position)
-        const start = borderPoint(fromCenter, toCenter)
-        const end = borderPoint(toCenter, fromCenter)
+        
+        const start = centerOf(from.position)
+        const end =centerOf(to.position) 
         return (
           <g key={link.id} className="cable-layer__link">
             <line
@@ -56,8 +46,6 @@ export function CableLayer({ network }: { network: NetworkState }) {
               className="cable-layer__line"
               vectorEffect="non-scaling-stroke"
             />
-            <circle cx={start.x} cy={start.y} r={3} className="cable-layer__port" />
-            <circle cx={end.x} cy={end.y} r={3} className="cable-layer__port" />
           </g>
         )
       })}
