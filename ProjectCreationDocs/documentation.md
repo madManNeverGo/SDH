@@ -1,2 +1,3 @@
-Ikony byly převzati z `https://www.cisco.com/c/en/us/about/brand-center/network-topology-icons.html`()
+Ikony ja jsem vytvořil v affnity(`img1.png`)
+
 Přeložil jsem koncept do angličtiny.

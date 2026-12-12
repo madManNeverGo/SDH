@@ -21,6 +21,7 @@ import { clamp } from '../../../shared/lib'
 import { TerminalWindow, type TerminalWindowHandle } from '../../terminal-window'
 import { CableLayer } from './CableLayer'
 import './Workspace.css'
+import { PortTag } from '../../../entities/portTag'
 
 interface WorkspaceProps {
   network: NetworkState
@@ -254,6 +255,7 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
           }}
         >
           <CableLayer network={network} />
+          <PortTag network={network} />
           {network.devices.map((device) => (
             <DeviceNode
               key={device.id}
@@ -261,9 +263,9 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
               zoom={view.zoom}
               onMove={handleDeviceMove}
               onOpenTerminal={openTerminal}
-            />
-            
-          ))}
+              />
+              
+            ))}
         </div>
       </div>
       <div className="workspace__windows">

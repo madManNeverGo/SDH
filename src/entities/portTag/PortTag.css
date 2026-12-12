@@ -1,0 +1,12 @@
+.porttag-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.text{
+  font-size: 17px;
+  
+}
