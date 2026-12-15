@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Workspace } from '../widgets/workspace'
-import { DemoLevel } from './model/demoNetwork'
+import { demoNetwork } from './model/demoNetwork'
 import './App.css'
 
 function App() {
-  const [network, setNetwork] = useState(() => new DemoLevel().toNetworkState())
+  const [network, setNetwork] = useState(demoNetwork)
 
   return <Workspace network={network} onNetworkChange={setNetwork} />
 }

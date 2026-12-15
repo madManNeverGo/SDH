@@ -10,7 +10,7 @@ import {
   DEVICE_WIDTH,
 } from './deviceVisuals'
 import './DeviceNode.css'
-import { memo } from 'react'
+
 
 interface DeviceNodeProps {
   device: Device
@@ -78,5 +78,5 @@ export function DeviceNode({
     </Rnd>
     
   )
-})
+}
 
