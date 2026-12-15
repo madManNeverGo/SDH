@@ -9,8 +9,10 @@ import {
   DEVICE_HEIGHT,
   DEVICE_ICONS,
   DEVICE_WIDTH,
-  WORLD_HEIGHT,
-  WORLD_WIDTH,
+  WORLD_MAX_X,
+  WORLD_MAX_Y,
+  WORLD_MIN_X,
+  WORLD_MIN_Y,
 } from './deviceVisuals'
 import './DeviceNode.css'
 
@@ -24,8 +26,8 @@ interface DeviceNodeProps {
 export function DeviceNode({ device, zoom, onMove, onOpenTerminal }: DeviceNodeProps) {
   const move = (x: number, y: number) => {
     onMove(device.id, {
-      x: clamp(x, 0, WORLD_WIDTH - DEVICE_WIDTH),
-      y: clamp(y, 0, WORLD_HEIGHT - DEVICE_HEIGHT),
+      x: clamp(x, WORLD_MIN_X, WORLD_MAX_X - DEVICE_WIDTH),
+      y: clamp(y, WORLD_MIN_Y, WORLD_MAX_Y - DEVICE_HEIGHT),
     })
   }
 
@@ -38,7 +40,7 @@ export function DeviceNode({ device, zoom, onMove, onOpenTerminal }: DeviceNodeP
       enableResizing={false}
       onDrag={(_, data) => move(data.x, data.y)}
       onDragStop={(_, data) => move(data.x, data.y)}
-      style={{ zIndex: Math.round(device.position.y) }}
+      style={{ zIndex: Math.max(0, Math.round(device.position.y)) }}
     >
       <button
         type="button"

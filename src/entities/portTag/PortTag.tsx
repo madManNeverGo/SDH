@@ -4,6 +4,8 @@ import {
   DEVICE_HEIGHT,
   DEVICE_WIDTH,
   WORLD_HEIGHT,
+  WORLD_MIN_X,
+  WORLD_MIN_Y,
   WORLD_WIDTH,
 } from "../device";
 
@@ -38,7 +40,7 @@ function pointAlongLine(from: Point, to: Point, gap: number): Point {
 }
 
 function MoveToNotBlock(from: Point, to: Point): Point {
-  const center = pointAlongLine(from, to, GAP);//OSTANOVILSA TUT(vspomni)
+  const center = pointAlongLine(from, to, GAP);
   if (center.x >= to.x && center.y >= to.y) {
     return {
       x: center.x - 16,
@@ -69,7 +71,7 @@ export const PortTag = ({ network }: { network: NetworkState }) => {
       className="porttag-layer"
       width={WORLD_WIDTH}
       height={WORLD_HEIGHT}
-      viewBox={`0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
+      viewBox={`${WORLD_MIN_X} ${WORLD_MIN_Y} ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
       aria-hidden="true"
       focusable="false"
     >

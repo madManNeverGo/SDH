@@ -27,10 +27,16 @@
   top: 0;
   left: 0;
   background-color: #ffffff;
-  background-image: radial-gradient(circle, #e8e8e8 1px, transparent 1px);
+  
   background-size: 24px 24px;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+.workspace__devices {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 .cable-layer {

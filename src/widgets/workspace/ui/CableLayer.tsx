@@ -3,6 +3,8 @@ import {
   DEVICE_HEIGHT,
   DEVICE_WIDTH,
   WORLD_HEIGHT,
+  WORLD_MIN_X,
+  WORLD_MIN_Y,
   WORLD_WIDTH,
 } from "../../../entities/device";
 
@@ -42,7 +44,7 @@ export function CableLayer({ network }: { network: NetworkState }) {
       className="cable-layer"
       width={WORLD_WIDTH}
       height={WORLD_HEIGHT}
-      viewBox={`0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
+      viewBox={`${WORLD_MIN_X} ${WORLD_MIN_Y} ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
       aria-hidden="true"
       focusable="false"
     >

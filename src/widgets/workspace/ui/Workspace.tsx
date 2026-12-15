@@ -14,6 +14,8 @@ import {
   DEVICE_WIDTH,
   DeviceNode,
   WORLD_HEIGHT,
+  WORLD_MIN_X,
+  WORLD_MIN_Y,
   WORLD_WIDTH,
 } from '../../../entities/device'
 import type { NetworkState } from '../../../entities/network'
@@ -251,21 +253,27 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
           style={{
             width: WORLD_WIDTH,
             height: WORLD_HEIGHT,
-            transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+            transform: `translate(${view.x + WORLD_MIN_X * view.zoom}px, ${
+              view.y + WORLD_MIN_Y * view.zoom
+            }px) scale(${view.zoom})`,
           }}
         >
           <CableLayer network={network} />
           <PortTag network={network} />
-          {network.devices.map((device) => (
-            <DeviceNode
-              key={device.id}
-              device={device}
-              zoom={view.zoom}
-              onMove={handleDeviceMove}
-              onOpenTerminal={openTerminal}
+          <div
+            className="workspace__devices"
+            style={{ left: WORLD_WIDTH / 2, top: WORLD_HEIGHT / 2 }}
+          >
+            {network.devices.map((device) => (
+              <DeviceNode
+                key={device.id}
+                device={device}
+                zoom={view.zoom}
+                onMove={handleDeviceMove}
+                onOpenTerminal={openTerminal}
               />
-              
             ))}
+          </div>
         </div>
       </div>
       <div className="workspace__windows">
