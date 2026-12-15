@@ -22,7 +22,12 @@
   user-select: none;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease;
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.device-node.is-selected .device-node__surface {
+  color: #666666;
 }
 
 
@@ -40,6 +45,11 @@
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.device-node.is-selected .device-node__icon {
+  opacity: 0.65;
 }
 
 .device-node__name {
@@ -61,6 +71,8 @@
   }
 
   .device-node__icon {
-    transition: transform 140ms ease;
+    transition:
+      transform 140ms ease,
+      opacity 120ms ease;
   }
 }

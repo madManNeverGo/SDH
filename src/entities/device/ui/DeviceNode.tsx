@@ -1,5 +1,4 @@
 import { Rnd } from 'react-rnd'
-import { clamp } from '../../../shared/lib'
 import {
   DEVICE_KIND_LABEL,
   type Device,
@@ -9,37 +8,42 @@ import {
   DEVICE_HEIGHT,
   DEVICE_ICONS,
   DEVICE_WIDTH,
-  WORLD_MAX_X,
-  WORLD_MAX_Y,
-  WORLD_MIN_X,
-  WORLD_MIN_Y,
 } from './deviceVisuals'
 import './DeviceNode.css'
 
 interface DeviceNodeProps {
   device: Device
   zoom: number
-  onMove: (deviceId: string, position: DevicePosition) => void
+  selected: boolean
+  onSelect: (deviceId: string, additive: boolean) => void
+  onSelectClick: (deviceId: string, additive: boolean) => void
+  onDragStart: (deviceId: string) => void
+  onDrag: (deviceId: string, position: DevicePosition) => void
+  onDragStop: (deviceId: string, position: DevicePosition) => void
   onOpenTerminal: (deviceId: string) => void
 }
 
-export function DeviceNode({ device, zoom, onMove, onOpenTerminal }: DeviceNodeProps) {
-  const move = (x: number, y: number) => {
-    onMove(device.id, {
-      x: clamp(x, WORLD_MIN_X, WORLD_MAX_X - DEVICE_WIDTH),
-      y: clamp(y, WORLD_MIN_Y, WORLD_MAX_Y - DEVICE_HEIGHT),
-    })
-  }
-
+export function DeviceNode({
+  device,
+  zoom,
+  selected,
+  onSelect,
+  onSelectClick,
+  onDragStart,
+  onDrag,
+  onDragStop,
+  onOpenTerminal,
+}: DeviceNodeProps) {
   return (
     <Rnd
-      className="device-node"
+      className={`device-node${selected ? ' is-selected' : ''}`}
       position={device.position}
       size={{ width: DEVICE_WIDTH, height: DEVICE_HEIGHT }}
       scale={zoom}
       enableResizing={false}
-      onDrag={(_, data) => move(data.x, data.y)}
-      onDragStop={(_, data) => move(data.x, data.y)}
+      onDragStart={() => onDragStart(device.id)}
+      onDrag={(_, data) => onDrag(device.id, { x: data.x, y: data.y })}
+      onDragStop={(_, data) => onDragStop(device.id, { x: data.x, y: data.y })}
       style={{ zIndex: Math.max(0, Math.round(device.position.y)) }}
     >
       <button
@@ -47,11 +51,18 @@ export function DeviceNode({ device, zoom, onMove, onOpenTerminal }: DeviceNodeP
         className="device-node__surface"
         aria-label={`Open ${device.name} terminal`}
         data-device-id={device.id}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return
+          onSelect(device.id, event.shiftKey || event.ctrlKey || event.metaKey)
+        }}
         onDoubleClick={() => onOpenTerminal(device.id)}
         onClick={(event) => {
-          if (event.detail === 0) onOpenTerminal(device.id)
+          if (event.detail === 0) {
+            onOpenTerminal(device.id)
+            return
+          }
+          onSelectClick(device.id, event.shiftKey || event.ctrlKey || event.metaKey)
         }}
-
       >
         <img
           className="device-node__icon"

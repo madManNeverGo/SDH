@@ -14,6 +14,8 @@ import {
   DEVICE_WIDTH,
   DeviceNode,
   WORLD_HEIGHT,
+  WORLD_MAX_X,
+  WORLD_MAX_Y,
   WORLD_MIN_X,
   WORLD_MIN_Y,
   WORLD_WIDTH,
@@ -51,18 +53,63 @@ interface PanStart {
   originY: number
 }
 
+interface SelectionMarquee {
+  pointerId: number
+  startClientX: number
+  startClientY: number
+  startWorldX: number
+  startWorldY: number
+  baseSelection: ReadonlySet<string>
+  moved: boolean
+}
+
+interface MarqueeRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+interface DeviceDrag {
+  leadId: string
+  startPositions: Map<string, DevicePosition>
+  lastDx: number
+  lastDy: number
+}
+
 const INITIAL_VIEW: View = { x: 0, y: 0, zoom: 1 }
+
+function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
+  if (a.size !== b.size) return false
+  for (const value of a) {
+    if (!b.has(value)) return false
+  }
+  return true
+}
 
 export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<View>(INITIAL_VIEW)
   const panRef = useRef<PanStart | null>(null)
+  const marqueeRef = useRef<SelectionMarquee | null>(null)
+  const dragRef = useRef<DeviceDrag | null>(null)
+  const deviceDragMovedRef = useRef(false)
+  const selectedIdsRef = useRef<ReadonlySet<string>>(new Set())
   const initializedRef = useRef(false)
   const nextZRef = useRef(20)
   const windowHandlesRef = useRef(new Map<string, TerminalWindowHandle>())
   const [view, setView] = useState<View>(INITIAL_VIEW)
   const [panning, setPanning] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  )
+  const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null)
   const [openWindows, setOpenWindows] = useState<OpenWindow[]>([])
+
+  const updateSelection = useCallback((next: ReadonlySet<string>) => {
+    selectedIdsRef.current = next
+    setSelectedIds(next)
+  }, [])
 
   useEffect(() => {
     viewRef.current = view
@@ -115,16 +162,121 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
     return () => viewport.removeEventListener('wheel', handleWheel)
   }, [])
 
-  const handleDeviceMove = useCallback(
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const marquee = marqueeRef.current
+      if (marquee) {
+        const viewport = viewportRef.current
+        if (viewport?.hasPointerCapture(marquee.pointerId)) {
+          viewport.releasePointerCapture(marquee.pointerId)
+        }
+        marqueeRef.current = null
+        setMarqueeRect(null)
+        updateSelection(marquee.baseSelection)
+        return
+      }
+      if (selectedIdsRef.current.size > 0) {
+        updateSelection(new Set())
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [updateSelection])
+
+  const handleDeviceSelect = useCallback(
+    (deviceId: string, additive: boolean) => {
+      deviceDragMovedRef.current = false
+      const current = selectedIdsRef.current
+      if (additive) {
+        const next = new Set(current)
+        if (next.has(deviceId)) next.delete(deviceId)
+        else next.add(deviceId)
+        updateSelection(next)
+        return
+      }
+      if (!current.has(deviceId)) {
+        updateSelection(new Set([deviceId]))
+      }
+    },
+    [updateSelection],
+  )
+
+  const handleDeviceSelectClick = useCallback(
+    (deviceId: string, additive: boolean) => {
+      if (additive || deviceDragMovedRef.current) return
+      const current = selectedIdsRef.current
+      if (current.has(deviceId) && current.size > 1) {
+        updateSelection(new Set([deviceId]))
+      }
+    },
+    [updateSelection],
+  )
+
+  const handleDeviceDragStart = useCallback(
+    (deviceId: string) => {
+      const activeIds = selectedIdsRef.current
+      const startPositions = new Map<string, DevicePosition>()
+      if (activeIds.has(deviceId)) {
+        for (const device of network.devices) {
+          if (activeIds.has(device.id)) {
+            startPositions.set(device.id, { ...device.position })
+          }
+        }
+      }
+      dragRef.current = { leadId: deviceId, startPositions, lastDx: 0, lastDy: 0 }
+    },
+    [network.devices],
+  )
+
+  const applyDeviceDrag = useCallback(
     (deviceId: string, position: DevicePosition) => {
+      const drag = dragRef.current
+      if (!drag || drag.leadId !== deviceId) return
+      const leadStart = drag.startPositions.get(deviceId)
+      if (!leadStart) return
+
+      const rawDx = position.x - leadStart.x
+      const rawDy = position.y - leadStart.y
+      if (rawDx !== 0 || rawDy !== 0) deviceDragMovedRef.current = true
+
+      let minDx = -Infinity
+      let maxDx = Infinity
+      let minDy = -Infinity
+      let maxDy = Infinity
+      for (const start of drag.startPositions.values()) {
+        minDx = Math.max(minDx, WORLD_MIN_X - start.x)
+        maxDx = Math.min(maxDx, WORLD_MAX_X - DEVICE_WIDTH - start.x)
+        minDy = Math.max(minDy, WORLD_MIN_Y - start.y)
+        maxDy = Math.min(maxDy, WORLD_MAX_Y - DEVICE_HEIGHT - start.y)
+      }
+      const dx = clamp(rawDx, minDx, maxDx)
+      const dy = clamp(rawDy, minDy, maxDy)
+      if (dx === drag.lastDx && dy === drag.lastDy) return
+      drag.lastDx = dx
+      drag.lastDy = dy
+
       onNetworkChange((current) => ({
         ...current,
-        devices: current.devices.map((device) =>
-          device.id === deviceId ? { ...device, position } : device,
-        ),
+        devices: current.devices.map((device) => {
+          const start = drag.startPositions.get(device.id)
+          if (!start) return device
+          return {
+            ...device,
+            position: { x: start.x + dx, y: start.y + dy },
+          }
+        }),
       }))
     },
     [onNetworkChange],
+  )
+
+  const handleDeviceDragStop = useCallback(
+    (deviceId: string, position: DevicePosition) => {
+      applyDeviceDrag(deviceId, position)
+      if (dragRef.current?.leadId === deviceId) dragRef.current = null
+    },
+    [applyDeviceDrag],
   )
 
   const openTerminal = useCallback((deviceId: string) => {
@@ -193,27 +345,100 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
     })
   }, [])
 
+  const clientToWorld = useCallback((clientX: number, clientY: number) => {
+    const viewport = viewportRef.current
+    const rect = viewport?.getBoundingClientRect()
+    const current = viewRef.current
+    return {
+      x: (clientX - (rect?.left ?? 0) - current.x) / current.zoom,
+      y: (clientY - (rect?.top ?? 0) - current.y) / current.zoom,
+    }
+  }, [])
+
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const isMiddleMouse = event.button === 1
     const isTouchOnBackground =
       event.pointerType !== 'mouse' &&
       event.button === 0 &&
       !(event.target as HTMLElement).closest('.device-node')
-    if (!isMiddleMouse && !isTouchOnBackground) return
+
+    if (isMiddleMouse || isTouchOnBackground) {
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      panRef.current = {
+        pointerId: event.pointerId,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        originX: viewRef.current.x,
+        originY: viewRef.current.y,
+      }
+      setPanning(true)
+      return
+    }
+
+    const isMouseOnBackground =
+      event.pointerType === 'mouse' &&
+      event.button === 0 &&
+      !(event.target as HTMLElement).closest('.device-node')
+    if (!isMouseOnBackground) return
 
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
-    panRef.current = {
-      pointerId: event.pointerId,
-      clientX: event.clientX,
-      clientY: event.clientY,
-      originX: viewRef.current.x,
-      originY: viewRef.current.y,
+    const start = clientToWorld(event.clientX, event.clientY)
+    const additive = event.shiftKey || event.ctrlKey || event.metaKey
+    const baseSelection = additive
+      ? new Set(selectedIdsRef.current)
+      : new Set<string>()
+    if (!additive && selectedIdsRef.current.size > 0) {
+      updateSelection(new Set())
     }
-    setPanning(true)
+    marqueeRef.current = {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startWorldX: start.x,
+      startWorldY: start.y,
+      baseSelection,
+      moved: false,
+    }
   }
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const marquee = marqueeRef.current
+    if (marquee && marquee.pointerId === event.pointerId) {
+      if (!marquee.moved) {
+        const screenDistance = Math.hypot(
+          event.clientX - marquee.startClientX,
+          event.clientY - marquee.startClientY,
+        )
+        if (screenDistance < 3) return
+        marquee.moved = true
+      }
+
+      const current = clientToWorld(event.clientX, event.clientY)
+      const rect: MarqueeRect = {
+        x: Math.min(marquee.startWorldX, current.x),
+        y: Math.min(marquee.startWorldY, current.y),
+        width: Math.abs(current.x - marquee.startWorldX),
+        height: Math.abs(current.y - marquee.startWorldY),
+      }
+      setMarqueeRect(rect)
+
+      const nextSelection = new Set(marquee.baseSelection)
+      for (const device of network.devices) {
+        const intersects =
+          device.position.x < rect.x + rect.width &&
+          device.position.x + DEVICE_WIDTH > rect.x &&
+          device.position.y < rect.y + rect.height &&
+          device.position.y + DEVICE_HEIGHT > rect.y
+        if (intersects) nextSelection.add(device.id)
+      }
+      if (!sameMembers(nextSelection, selectedIdsRef.current)) {
+        updateSelection(nextSelection)
+      }
+      return
+    }
+
     const pan = panRef.current
     if (!pan || pan.pointerId !== event.pointerId) return
     setView((current) => ({
@@ -223,14 +448,23 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
     }))
   }
 
-  const endPan = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const endPointerInteraction = (event: ReactPointerEvent<HTMLDivElement>) => {
     const pan = panRef.current
-    if (!pan || pan.pointerId !== event.pointerId) return
+    const marquee = marqueeRef.current
+    const isActivePan = pan?.pointerId === event.pointerId
+    const isActiveMarquee = marquee?.pointerId === event.pointerId
+    if (!isActivePan && !isActiveMarquee) return
+    if (isActivePan) {
+      panRef.current = null
+      setPanning(false)
+    }
+    if (isActiveMarquee) {
+      marqueeRef.current = null
+      setMarqueeRect(null)
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
-    panRef.current = null
-    setPanning(false)
   }
 
   return (
@@ -241,9 +475,9 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
         aria-describedby="workspace-instructions"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={endPan}
-        onPointerCancel={endPan}
-        onLostPointerCapture={endPan}
+        onPointerUp={endPointerInteraction}
+        onPointerCancel={endPointerInteraction}
+        onLostPointerCapture={endPointerInteraction}
         onAuxClick={(event) => {
           if (event.button === 1) event.preventDefault()
         }}
@@ -269,12 +503,29 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
                 key={device.id}
                 device={device}
                 zoom={view.zoom}
-                onMove={handleDeviceMove}
+                selected={selectedIds.has(device.id)}
+                onSelect={handleDeviceSelect}
+                onSelectClick={handleDeviceSelectClick}
+                onDragStart={handleDeviceDragStart}
+                onDrag={applyDeviceDrag}
+                onDragStop={handleDeviceDragStop}
                 onOpenTerminal={openTerminal}
               />
             ))}
           </div>
         </div>
+        {marqueeRect && (
+          <div
+            className="workspace__marquee"
+            aria-hidden="true"
+            style={{
+              left: view.x + marqueeRect.x * view.zoom,
+              top: view.y + marqueeRect.y * view.zoom,
+              width: marqueeRect.width * view.zoom,
+              height: marqueeRect.height * view.zoom,
+            }}
+          />
+        )}
       </div>
       <div className="workspace__windows">
         {openWindows.map((entry) => {
