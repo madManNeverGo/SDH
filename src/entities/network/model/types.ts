@@ -6,7 +6,7 @@ export interface LinkEndpoint {
 }
 
 export interface Link {
-  id: string
+  id: number
   from: LinkEndpoint
   to: LinkEndpoint
 }

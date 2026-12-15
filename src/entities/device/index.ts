@@ -7,7 +7,7 @@ export type {
   Vlan,
 } from './model/types'
 export { DEVICE_KIND_LABEL} from './model/types'
-export { DeviceNode } from './ui/DeviceNode'
+export {DeviceNode} from './ui/DeviceNode.tsx'
 export {
   DEVICE_HEIGHT,
   DEVICE_ICONS,

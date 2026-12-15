@@ -34,6 +34,8 @@ export interface Device {
   kind: DeviceKind
   position: DevicePosition
   interfaces: DeviceInterface[]
+  /** IDs of the devices this device is directly cabled to. */
+  connections: string[]
   vlans?: Vlan[]
   dnsRecords?: DnsRecord[]
 }
