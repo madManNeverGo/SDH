@@ -24,13 +24,11 @@ Stack: Vite, React, TypeScript, xterm.js (terminal), react-rnd (for moving devic
 
 ##  Network Model
 
-A level stores a list of devices, their positions, settings, interfaces, and connections between interfaces. Based on this data (IP address, subnet mask, gateway, DNS, VLAN, port status), the simulator determines whether devices can communicate with one another.
+A level stores a list of devices, their positions, settings, interfaces, and connections between interfaces. Based on this data (IP address, subnet mask, gateway, VLAN, port status), the simulator determines whether devices can communicate with one another.
 
 The game state stores a copy of the current level's network. The player modifies this copy, while the original level data remains unchanged.
 
----
 
-##  Simulation Logic
 
 ### Connectivity Between Devices
 
@@ -40,7 +38,7 @@ Commands display only what a real operating system would output (`Reply from ...
 
 ### Level Completion
 
-A task (symptom) is considered solved when its conditions are met — that is, when the faulty settings have been corrected (for example, a port is enabled, the subnet mask is `255.255.255.0`, or the gateway is `192.168.1.1`).
+A task (symptom) is considered solved when its conditions are met — that is, when the faulty settings have been corrected.
 
 The level is completed when all tasks have been solved. Conditions are checked after every settings change.
 
@@ -51,6 +49,7 @@ The level is completed when all tasks have been solved. Conditions are checked a
 ##  Terminal
 
 - Implementation: xterm.js.
+- black
 - PCs, switches, routers, and servers all have terminals.
 - terminal window design would be inspainspired by Windows window design
 - Double-clicking a device opens its terminal.
@@ -85,9 +84,9 @@ All commands are recorded in the action log. Unknown commands display a clear er
 
 ##  Menu
 
-The menu is a terminal(same what devices have. Also using xterm.js), but there is no command input. The player only selects menu items using the ↑ / ↓ arrow keys and confirms a selection with Enter.
+The menu is alike terminal, but there is no command input. The player only selects menu items using the ↑ / ↓ arrow keys and confirms a selection with Enter.
 
-Background is white
+Background is white, terminal is black
 
 There should also be some kind of ASCII artwork, similar to screenFetch in Linux.
 
@@ -102,7 +101,7 @@ Back — `Esc`. The menu is a terminal, just like the device configuration inter
 
 ## Results Screen
 
-The results screen should also look like a terminal, just like the menu.
+The results screen should also look like terminal, just like the menu.
 
 cannot be closed
 

@@ -46,3 +46,10 @@ export const DEVICE_KIND_LABEL: Record<DeviceKind, string> = {
   switch: 'Switch',
   router: 'Router',
 }
+
+export const DEVICE_MODEL: Record<DeviceKind, string> = {
+  pc: 'PC-PT',
+  server: 'Server-PT',
+  switch: '2960-24TT',
+  router: '2911',
+}

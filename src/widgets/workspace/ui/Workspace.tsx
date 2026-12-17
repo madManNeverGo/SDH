@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -110,6 +111,32 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
     selectedIdsRef.current = next
     setSelectedIds(next)
   }, [])
+
+  const connectedInterfaceIds = useMemo(() => {
+    // An interface only has an active link when its cable exists and both
+    // endpoint interfaces are enabled.
+    const byDevice = new Map<string, Set<string>>()
+    const devicesById = new Map(
+      network.devices.map((device) => [device.id, device]),
+    )
+    const add = (deviceId: string, interfaceId: string) => {
+      const ids = byDevice.get(deviceId) ?? new Set<string>()
+      ids.add(interfaceId)
+      byDevice.set(deviceId, ids)
+    }
+    for (const link of network.links) {
+      const fromIface = devicesById
+        .get(link.from.deviceId)
+        ?.interfaces.find((iface) => iface.id === link.from.interfaceId)
+      const toIface = devicesById
+        .get(link.to.deviceId)
+        ?.interfaces.find((iface) => iface.id === link.to.interfaceId)
+      if (!fromIface?.enabled || !toIface?.enabled) continue
+      add(link.from.deviceId, link.from.interfaceId)
+      add(link.to.deviceId, link.to.interfaceId)
+    }
+    return byDevice
+  }, [network.devices, network.links])
 
   useEffect(() => {
     viewRef.current = view
@@ -504,6 +531,7 @@ export function Workspace({ network, onNetworkChange }: WorkspaceProps) {
                 device={device}
                 zoom={view.zoom}
                 selected={selectedIds.has(device.id)}
+                connectedInterfaceIds={connectedInterfaceIds.get(device.id)}
                 onSelect={handleDeviceSelect}
                 onSelectClick={handleDeviceSelectClick}
                 onDragStart={handleDeviceDragStart}
