@@ -9,8 +9,8 @@ import type { Link, NetworkState } from '../../entities/network'
 
 type DeviceKind = DeviceModel['kind']
 
-type PcInterfaceName = 'Ethernet0'
-type ServerInterfaceName = 'Ethernet0'
+type PcInterfaceName = 'FastEthernet0'
+type ServerInterfaceName = 'FastEthernet0'
 type RouterInterfaceName = 'GigabitEthernet0/0' | 'GigabitEthernet0/1'
 
 type SwitchPortNumber =
@@ -62,16 +62,16 @@ const SWITCH_PORT_NUMBERS: readonly SwitchPortNumber[] = Array.from(
 )
 
 const PC_DEFAULT_INTERFACES: DefaultInterface<PcInterfaceName>[] = [
-  { name: 'Ethernet0', mac: '', enabled: true },
+  { name: 'FastEthernet0', mac: '', enabled: false },
 ]
 
 const SERVER_DEFAULT_INTERFACES: DefaultInterface<ServerInterfaceName>[] = [
-  { name: 'Ethernet0', mac: '', enabled: true },
+  { name: 'FastEthernet0', mac: '', enabled: false },
 ]
 
 const ROUTER_DEFAULT_INTERFACES: DefaultInterface<RouterInterfaceName>[] = [
-  { name: 'GigabitEthernet0/0', mac: '', enabled: true },
-  { name: 'GigabitEthernet0/1', mac: '', enabled: true },
+  { name: 'GigabitEthernet0/0', mac: '', enabled: false },
+  { name: 'GigabitEthernet0/1', mac: '', enabled: false },
 ]
 
 const SWITCH_DEFAULT_INTERFACES: DefaultInterface<SwitchInterfaceName>[] = [
@@ -79,7 +79,7 @@ const SWITCH_DEFAULT_INTERFACES: DefaultInterface<SwitchInterfaceName>[] = [
   ...SWITCH_PORT_NUMBERS.map((port) => ({
     name: `FastEthernet0/${port}` as const,
     mac: '',
-    enabled: true,
+    enabled: false,
     vlan: 1,
   })),
 ]
@@ -264,7 +264,8 @@ class Server extends Device<ServerInterfaceName> {
 }
 
 const pc1 = new Pc('PC1', { x: 260, y: 200 }, {
-  Ethernet0: {
+  
+  FastEthernet0: {
     mac: '00:01:01',
     enabled: true,
     ip: '192.168.10.10',
@@ -274,7 +275,7 @@ const pc1 = new Pc('PC1', { x: 260, y: 200 }, {
 })
 
 const pc2 = new Pc('PC2', { x: 260, y: 480 }, {
-  Ethernet0: {
+  FastEthernet0: {
     mac: '00:01:02',
     enabled: true,
     ip: '192.168.10.11',
@@ -378,7 +379,7 @@ const sw2 = new Switch(
 )
 
 const pc3 = new Pc('PC3', { x: 1700, y: 200 }, {
-  Ethernet0: {
+  FastEthernet0: {
     mac: '00:01:03',
     enabled: true,
     ip: '192.168.20.10',
@@ -392,12 +393,12 @@ const pc3 = new Pc('PC3', { x: 1700, y: 200 }, {
 export const demoNetwork: NetworkState = {
   devices: [pc1, pc2, sw1, r1, sw2, pc3],
   links: [
-    connect(pc1, 'Ethernet0', sw1, 'FastEthernet0/1'),
-    connect(pc2, 'Ethernet0', sw1, 'FastEthernet0/2'),
+    connect(pc1, 'FastEthernet0', sw1, 'FastEthernet0/1'),
+    connect(pc2, 'FastEthernet0', sw1, 'FastEthernet0/2'),
     
     connect(sw1, 'FastEthernet0/24', r1, 'GigabitEthernet0/0'),
     connect(r1, 'GigabitEthernet0/1', sw2, 'FastEthernet0/24'),
-    connect(sw2, 'FastEthernet0/1', pc3, 'Ethernet0'),
+    connect(sw2, 'FastEthernet0/1', pc3, 'FastEthernet0'),
    
   ],
 }

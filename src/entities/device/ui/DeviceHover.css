@@ -1,4 +1,4 @@
-.device-tooltip {
+.device-hover {
   position: fixed;
   inset: auto;
   z-index: 100;
@@ -20,23 +20,23 @@
   pointer-events: auto;
 }
 
-.device-tooltip__content {
+.device-hover__content {
   display: grid;
   padding: 10px 12px;
 }
 
-.device-tooltip__meta {
+.device-hover__meta {
   display: grid;
 }
 
-.device-tooltip__table {
+.device-hover__table {
   margin-top: 10px;
   border-collapse: collapse;
   font: inherit;
 }
 
-.device-tooltip__table th,
-.device-tooltip__table td {
+.device-hover__table th,
+.device-hover__table td {
   padding: 0 18px 0 0;
   font-weight: 400;
   text-align: left;
@@ -44,7 +44,7 @@
   white-space: nowrap;
 }
 
-.device-tooltip__table th:last-child,
-.device-tooltip__table td:last-child {
+.device-hover__table th:last-child,
+.device-hover__table td:last-child {
   padding-right: 0;
 }

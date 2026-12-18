@@ -19,7 +19,7 @@
 
 .terminal-window__frame:focus-within {
   box-shadow:
-    0 0 0 2px #111111,
+    0 0 0 0px #111111,
     0 22px 56px rgb(0 0 0 / 22%),
     0 3px 10px rgb(0 0 0 / 12%);
 }

@@ -41,7 +41,7 @@ function executeHostCommand(context: CommandContext, tokens: string[]): CommandR
       return executeNetsh(context, tokens)
     case 'cls':
       return { lines: [], clear: true }
-    case 'exit':
+    case 'exit' :
       return { lines: [], close: true }
     default:
       return {

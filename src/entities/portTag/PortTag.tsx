@@ -1,5 +1,6 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import "./PortTag.css";
-import type { NetworkState } from "../network";
+import { findInterfaceRef, type NetworkState } from "../network";
 import {
   DEVICE_HEIGHT,
   DEVICE_WIDTH,
@@ -13,56 +14,93 @@ interface Point {
   x: number;
   y: number;
 }
-const GAP = 90;
+
+const GAP = 116;
+const LABEL_OFFSET = 20;
+const LABEL_HEIGHT = 30;
+const LABEL_PADDING_X = 8;
 
 function centerOf(position: { x: number; y: number }): Point {
   return {
     x: position.x + DEVICE_WIDTH / 2,
-    y: position.y + DEVICE_HEIGHT / 2 - 16,// -16 potomucto potomu
+    y: position.y + DEVICE_HEIGHT / 2 - 16, // -16 potomucto potomu
   };
 }
 
-function pointAlongLine(from: Point, to: Point, gap: number): Point {
+function shortPortName(name: string): string {
+  return name
+    .replace(/^FastEthernet/, "Fa")
+    .replace(/^GigabitEthernet/, "Gi")
+    .replace(/^Ethernet/, "Eth");
+}
+
+function estimateLabelWidth(label: string): number {
+  return label.length * 12 + LABEL_PADDING_X * 2;
+}
+
+function labelPoints(from: Point, to: Point): [Point, Point] {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
 
-  if (length <= gap * 2)
-    return {
-      x: WORLD_WIDTH + 99999999999999,
-      y: WORLD_HEIGHT + 99999999999999,
-    };
+  if (length === 0) {
+    return [
+      { x: from.x, y: from.y - LABEL_OFFSET },
+      { x: from.x, y: from.y + LABEL_OFFSET },
+    ];
+  }
 
-  return {
-    x: from.x + (dx / length) * gap,
-    y: from.y + (dy / length) * gap,
-  };
+  const ux = dx / length;
+  const uy = dy / length;
+  const nx = uy;
+  const ny = -ux;
+  const gap = Math.min(GAP, length * 0.35);
+
+  return [
+    {
+      x: from.x + ux * gap + nx * LABEL_OFFSET,
+      y: from.y + uy * gap + ny * LABEL_OFFSET,
+    },
+    {
+      x: to.x - ux * gap + nx * LABEL_OFFSET,
+      y: to.y - uy * gap + ny * LABEL_OFFSET,
+    },
+  ];
 }
 
-function MoveToNotBlock(from: Point, to: Point): Point {
-  const center = pointAlongLine(from, to, GAP);
-  if (center.x >= to.x && center.y >= to.y) {
-    return {
-      x: center.x - 16,
-      y: center.y +16
-    };
-  } else if (center.x <= to.x && center.y >= to.y) {
-    return {
-      x: center.x +16,
-      y: center.y +16
-    };
-  } else if (center.x >= to.x && center.y <= to.y) {
-    return {
-      x: center.x +16,
-      y: center.y -16
-    };
-  } else if (center.x <= to.x && center.y <= to.y) {
-    return {
-      x: center.x -16,
-      y: center.y -16
-    };
-  }
-  return center;
+function PortLabel({ x, y, label }: Point & { label: string }) {
+  const textRef = useRef<SVGTextElement>(null);
+  const [width, setWidth] = useState(() => estimateLabelWidth(label));
+
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    const measured = text.getComputedTextLength();
+    if (measured > 0) setWidth(measured + LABEL_PADDING_X * 2);
+  }, [label]);
+
+  return (
+    <>
+      <rect
+        x={x - width / 2}
+        y={y - LABEL_HEIGHT / 2}
+        fill="white"
+        stroke="black"
+        width={width}
+        height={LABEL_HEIGHT}
+      />
+      <text
+        ref={textRef}
+        x={x}
+        y={y}
+        className="text"
+        dominantBaseline="central"
+        textAnchor="middle"
+      >
+        {label}
+      </text>
+    </>
+  );
 }
 
 export const PortTag = ({ network }: { network: NetworkState }) => {
@@ -76,56 +114,35 @@ export const PortTag = ({ network }: { network: NetworkState }) => {
       focusable="false"
     >
       {network.links.map((link) => {
-        const from = network.devices.find(
-          (device) => device.id === link.from.deviceId,
+        const fromRef = findInterfaceRef(
+          network,
+          link.from.deviceId,
+          link.from.interfaceId,
         );
-        const to = network.devices.find(
-          (device) => device.id === link.to.deviceId,
+        const toRef = findInterfaceRef(
+          network,
+          link.to.deviceId,
+          link.to.interfaceId,
         );
-        if (!from || !to) return null;
+        if (!fromRef || !toRef) return null;
 
-        const start = centerOf(from.position);
-        const end = centerOf(to.position);
-        const cordi1 = MoveToNotBlock(start,end);
-        const cordi2 = MoveToNotBlock(end, start);
-
+        const [fromPoint, toPoint] = labelPoints(
+          centerOf(fromRef.device.position),
+          centerOf(toRef.device.position),
+        );
 
         return (
           <g key={link.id}>
-            <rect
-              x={cordi1.x - 15}
-              y={cordi1.y - 7}
-              fill="white"
-              stroke="black"
-              width={30}
-              height={17}
+            <PortLabel
+              x={fromPoint.x}
+              y={fromPoint.y}
+              label={shortPortName(fromRef.iface.name)}
             />
-            <rect
-              x={cordi2.x - 15}
-              y={cordi2.y - 9}
-              fill="white"
-              stroke="black"
-              width={40}
-              height={20}
+            <PortLabel
+              x={toPoint.x}
+              y={toPoint.y}
+              label={shortPortName(toRef.iface.name)}
             />
-            <text
-              x={cordi1.x}
-              y={cordi1.y}
-              className="text"
-              dominantBaseline="central"
-              textAnchor="middle"
-            >
-              test
-            </text>
-            <text
-              x={cordi2.x}
-              y={cordi2.y}
-              className="text"
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
-              test
-            </text>
           </g>
         );
       })}

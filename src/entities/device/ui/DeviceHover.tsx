@@ -7,8 +7,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import type { Device } from '../model/types'
-import { deviceTooltipConfig } from '../model/deviceTooltip'
-import './DeviceTooltip.css'
+import { deviceHoverConfig } from '../model/deviceHover'
+import './DeviceHover.css'
 
 const VIEWPORT_MARGIN = 8
 const CURSOR_OFFSET = 14
@@ -17,29 +17,29 @@ const supportsPopover =
   typeof HTMLElement !== 'undefined' &&
   typeof HTMLElement.prototype.showPopover === 'function'
 
-export interface TooltipPoint {
+export interface HoverPoint {
   x: number
   y: number
 }
 
-interface TooltipPosition {
+interface HoverPosition {
   top: number
   left: number
-  point: TooltipPoint
+  point: HoverPoint
 }
 
-interface DeviceTooltipProps {
+interface DeviceHoverProps {
   id: string
   device: Device
   connectedInterfaceIds?: ReadonlySet<string>
-  point: TooltipPoint | null
+  point: HoverPoint | null
   open: boolean
   onDismiss: () => void
   onPointerEnter: PointerEventHandler<HTMLDivElement>
   onPointerLeave: PointerEventHandler<HTMLDivElement>
 }
 
-export function DeviceTooltip({
+export function DeviceHover({
   id,
   device,
   connectedInterfaceIds,
@@ -48,11 +48,11 @@ export function DeviceTooltip({
   onDismiss,
   onPointerEnter,
   onPointerLeave,
-}: DeviceTooltipProps) {
-  const tooltipRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState<TooltipPosition | null>(null)
+}: DeviceHoverProps) {
+  const HoverRef = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState<HoverPosition | null>(null)
   const [measureKey, setMeasureKey] = useState(0)
-  const config = deviceTooltipConfig(device, connectedInterfaceIds)
+  const config = deviceHoverConfig(device, connectedInterfaceIds)
 
   useEffect(() => {
     if (!open) return
@@ -73,23 +73,23 @@ export function DeviceTooltip({
   }, [open, onDismiss])
 
   useEffect(() => {
-    const tooltip = tooltipRef.current
-    if (!tooltip || !supportsPopover) return
+    const Hover = HoverRef.current
+    if (!Hover || !supportsPopover) return
     const handleToggle = (event: Event) => {
       const { newState } = event as Event & { newState?: string }
       if (newState === 'closed') onDismiss()
     }
-    tooltip.addEventListener('toggle', handleToggle)
-    return () => tooltip.removeEventListener('toggle', handleToggle)
+    Hover.addEventListener('toggle', handleToggle)
+    return () => Hover.removeEventListener('toggle', handleToggle)
   }, [onDismiss])
 
   useLayoutEffect(() => {
-    const tooltip = tooltipRef.current
-    if (!tooltip) return
+    const Hover = HoverRef.current
+    if (!Hover) return
     if (!open || !point) {
       if (supportsPopover) {
         try {
-          tooltip.hidePopover()
+          Hover.hidePopover()
         } catch {
           // The popover is already closed or not connected.
         }
@@ -99,34 +99,34 @@ export function DeviceTooltip({
 
     if (supportsPopover) {
       try {
-        tooltip.showPopover()
+        Hover.showPopover()
       } catch {
         // Ignore a popover that cannot open while disconnecting.
       }
     }
 
-    const tooltipRect = tooltip.getBoundingClientRect()
+    const HoverRect = Hover.getBoundingClientRect()
     const viewportWidth = document.documentElement.clientWidth
     const viewportHeight = document.documentElement.clientHeight
     const maxLeft = Math.max(
       VIEWPORT_MARGIN,
-      viewportWidth - VIEWPORT_MARGIN - tooltipRect.width,
+      viewportWidth - VIEWPORT_MARGIN - HoverRect.width,
     )
     const maxTop = Math.max(
       VIEWPORT_MARGIN,
-      viewportHeight - VIEWPORT_MARGIN - tooltipRect.height,
+      viewportHeight - VIEWPORT_MARGIN - HoverRect.height,
     )
 
     let left = point.x + CURSOR_OFFSET
     if (left > maxLeft) {
-      const flippedLeft = point.x - CURSOR_OFFSET - tooltipRect.width
+      const flippedLeft = point.x - CURSOR_OFFSET - HoverRect.width
       left = flippedLeft >= VIEWPORT_MARGIN ? flippedLeft : maxLeft
     }
     left = Math.min(Math.max(left, VIEWPORT_MARGIN), maxLeft)
 
     let top = point.y + CURSOR_OFFSET
     if (top > maxTop) {
-      const flippedTop = point.y - CURSOR_OFFSET - tooltipRect.height
+      const flippedTop = point.y - CURSOR_OFFSET - HoverRect.height
       top = flippedTop >= VIEWPORT_MARGIN ? flippedTop : maxTop
     }
     top = Math.min(Math.max(top, VIEWPORT_MARGIN), maxTop)
@@ -141,10 +141,10 @@ export function DeviceTooltip({
 
   return createPortal(
     <div
-      ref={tooltipRef}
+      ref={HoverRef}
       id={id}
-      role="tooltip"
-      className="device-tooltip"
+      role="Hover"
+      className="device-hover"
       hidden={!supportsPopover && !open}
       style={{
         top: position?.top ?? 0,
@@ -155,13 +155,13 @@ export function DeviceTooltip({
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
-      <div className="device-tooltip__content">
-        <div className="device-tooltip__meta">
+      <div className="device-hover__content">
+        <div className="device-hover__meta">
           <div>Device Name: {config.name}</div>
           <div>Device Model: {config.model}</div>
           <div>Hostname: {config.hostname}</div>
         </div>
-        <table className="device-tooltip__table">
+        <table className="device-hover__table">
           <caption className="visually-hidden">Interface configuration</caption>
           <thead>
             <tr>

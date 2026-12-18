@@ -86,9 +86,9 @@ export function TerminalSession({
       scrollback: 5000,
       screenReaderMode: true,
       theme: {
-        background: '#ffffff',
-        foreground: '#111111',
-        cursor: '#111111',
+        background: '#000000',
+        foreground: '#ffffff',
+        cursor: '#ffffff',
         cursorAccent: '#ffffff',
         selectionBackground: '#d4d4d4',
         selectionForeground: '#111111',

@@ -4,7 +4,7 @@ const NOT_SET = '<not set>'
 const NOT_APPLICABLE = '--'
 const NO_CONNECTIONS: ReadonlySet<string> = new Set()
 
-export interface DeviceTooltipPort {
+export interface DeviceHoverPort {
   port: string
   link: string
   vlan: string
@@ -13,11 +13,11 @@ export interface DeviceTooltipPort {
   mac: string
 }
 
-export interface DeviceTooltipConfig {
+export interface DeviceHoverConfig {
   name: string
   model: string
   hostname: string
-  ports: DeviceTooltipPort[]
+  ports: DeviceHoverPort[]
 }
 
 function formatMac(mac: string | undefined): string {
@@ -35,10 +35,10 @@ function linkState(
   return iface.enabled && connectedInterfaceIds.has(iface.id) ? 'Up' : 'Down'
 }
 
-export function deviceTooltipConfig(
+export function deviceHoverConfig(
   device: Device,
   connectedInterfaceIds: ReadonlySet<string> = NO_CONNECTIONS,
-): DeviceTooltipConfig {
+): DeviceHoverConfig {
   return {
     name: device.name,
     model: DEVICE_MODEL[device.kind],

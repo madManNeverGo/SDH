@@ -5,7 +5,7 @@ import {
   type Device,
   type DevicePosition,
 } from '../model/types'
-import { DeviceTooltip, type TooltipPoint } from './DeviceTooltip'
+import { DeviceHover, type HoverPoint } from './DeviceHover'
 import {
   DEVICE_HEIGHT,
   DEVICE_ICONS,
@@ -14,8 +14,8 @@ import {
 import './DeviceNode.css'
 
 
-const TOOLTIP_OPEN_DELAY_MS = 300
-const TOOLTIP_CLOSE_DELAY_MS = 180
+const hover_OPEN_DELAY_MS = 300
+const hover_CLOSE_DELAY_MS = 180
 
 interface DeviceNodeProps {
   device: Device
@@ -42,64 +42,64 @@ export function DeviceNode({
   onDragStop,
   onOpenTerminal,
 }: DeviceNodeProps) {
-  const [tooltipOpen, setTooltipOpen] = useState(false)
-  const [tooltipPoint, setTooltipPoint] = useState<TooltipPoint | null>(null)
-  const tooltipOpenTimerRef = useRef<number | null>(null)
-  const tooltipCloseTimerRef = useRef<number | null>(null)
-  const cursorPointRef = useRef<TooltipPoint | null>(null)
-  const tooltipId = useId()
+  const [hoverOpen, sethoverOpen] = useState(false)
+  const [hoverPoint, sethoverPoint] = useState<HoverPoint | null>(null)
+  const hoverOpenTimerRef = useRef<number | null>(null)
+  const hoverCloseTimerRef = useRef<number | null>(null)
+  const cursorPointRef = useRef<HoverPoint | null>(null)
+  const hoverId = useId()
 
-  const cancelTooltipOpen = useCallback(() => {
-    if (tooltipOpenTimerRef.current === null) return
-    window.clearTimeout(tooltipOpenTimerRef.current)
-    tooltipOpenTimerRef.current = null
+  const cancelhoverOpen = useCallback(() => {
+    if (hoverOpenTimerRef.current === null) return
+    window.clearTimeout(hoverOpenTimerRef.current)
+    hoverOpenTimerRef.current = null
   }, [])
 
-  const cancelTooltipClose = useCallback(() => {
-    if (tooltipCloseTimerRef.current === null) return
-    window.clearTimeout(tooltipCloseTimerRef.current)
-    tooltipCloseTimerRef.current = null
+  const cancelhoverClose = useCallback(() => {
+    if (hoverCloseTimerRef.current === null) return
+    window.clearTimeout(hoverCloseTimerRef.current)
+    hoverCloseTimerRef.current = null
   }, [])
 
-  const cancelTooltipTimers = useCallback(() => {
-    cancelTooltipOpen()
-    cancelTooltipClose()
-  }, [cancelTooltipOpen, cancelTooltipClose])
+  const cancelhoverTimers = useCallback(() => {
+    cancelhoverOpen()
+    cancelhoverClose()
+  }, [cancelhoverOpen, cancelhoverClose])
 
-  const showTooltipAt = useCallback(
-    (point: TooltipPoint) => {
-      cancelTooltipTimers()
-      setTooltipPoint(point)
-      setTooltipOpen(true)
+  const showhoverAt = useCallback(
+    (point: HoverPoint) => {
+      cancelhoverTimers()
+      sethoverPoint(point)
+      sethoverOpen(true)
     },
-    [cancelTooltipTimers],
+    [cancelhoverTimers],
   )
 
-  const closeTooltip = useCallback(() => {
-    cancelTooltipTimers()
-    setTooltipOpen(false)
-  }, [cancelTooltipTimers])
+  const closehover = useCallback(() => {
+    cancelhoverTimers()
+    sethoverOpen(false)
+  }, [cancelhoverTimers])
 
-  const scheduleTooltipOpen = useCallback(() => {
-    cancelTooltipTimers()
-    tooltipOpenTimerRef.current = window.setTimeout(() => {
-      tooltipOpenTimerRef.current = null
+  const schedulehoverOpen = useCallback(() => {
+    cancelhoverTimers()
+    hoverOpenTimerRef.current = window.setTimeout(() => {
+      hoverOpenTimerRef.current = null
       const point = cursorPointRef.current
       if (!point) return
-      setTooltipPoint(point)
-      setTooltipOpen(true)
-    }, TOOLTIP_OPEN_DELAY_MS)
-  }, [cancelTooltipTimers])
+      sethoverPoint(point)
+      sethoverOpen(true)
+    }, hover_OPEN_DELAY_MS)
+  }, [cancelhoverTimers])
 
-  const scheduleTooltipClose = useCallback(() => {
-    cancelTooltipTimers()
-    tooltipCloseTimerRef.current = window.setTimeout(() => {
-      tooltipCloseTimerRef.current = null
-      setTooltipOpen(false)
-    }, TOOLTIP_CLOSE_DELAY_MS)
-  }, [cancelTooltipTimers])
+  const schedulehoverClose = useCallback(() => {
+    cancelhoverTimers()
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      hoverCloseTimerRef.current = null
+      sethoverOpen(false)
+    }, hover_CLOSE_DELAY_MS)
+  }, [cancelhoverTimers])
 
-  useEffect(() => () => cancelTooltipTimers(), [cancelTooltipTimers])
+  useEffect(() => () => cancelhoverTimers(), [cancelhoverTimers])
 
   return (
     <>
@@ -110,7 +110,7 @@ export function DeviceNode({
         scale={zoom}
         enableResizing={false}
         onDragStart={() => {
-          closeTooltip()
+          closehover()
           onDragStart(device.id)
         }}
         onDrag={(_, data) => onDrag(device.id, { x: data.x, y: data.y })}
@@ -121,14 +121,14 @@ export function DeviceNode({
           type="button"
           className="device-node__surface"
           aria-label={`Open ${device.name} terminal`}
-          aria-describedby={tooltipId}
+          aria-describedby={hoverId}
           data-device-id={device.id}
           onPointerEnter={(event) => {
             if (event.pointerType === 'touch') return
             cursorPointRef.current = { x: event.clientX, y: event.clientY }
-            cancelTooltipClose()
-            if (tooltipOpen) return
-            scheduleTooltipOpen()
+            cancelhoverClose()
+            if (hoverOpen) return
+            schedulehoverOpen()
           }}
           onPointerMove={(event) => {
             if (event.pointerType === 'touch') return
@@ -136,17 +136,17 @@ export function DeviceNode({
           }}
           onPointerLeave={() => {
             cursorPointRef.current = null
-            scheduleTooltipClose()
+            schedulehoverClose()
           }}
           onFocus={(event) => {
             if (!event.currentTarget.matches(':focus-visible')) return
             const rect = event.currentTarget.getBoundingClientRect()
-            showTooltipAt({
+            showhoverAt({
               x: rect.left + rect.width / 2,
               y: rect.bottom,
             })
           }}
-          onBlur={scheduleTooltipClose}
+          onBlur={schedulehoverClose}
           onPointerDown={(event) => {
             if (event.button !== 0) return
             onSelect(device.id, event.shiftKey || event.ctrlKey || event.metaKey)
@@ -170,15 +170,15 @@ export function DeviceNode({
           <span className="device-node__name">{DEVICE_KIND_LABEL[device.kind]}</span>
         </button>
       </Rnd>
-      <DeviceTooltip
-        id={tooltipId}
+      <DeviceHover
+        id={hoverId}
         device={device}
         connectedInterfaceIds={connectedInterfaceIds}
-        point={tooltipPoint}
-        open={tooltipOpen}
-        onDismiss={closeTooltip}
-        onPointerEnter={cancelTooltipTimers}
-        onPointerLeave={scheduleTooltipClose}
+        point={hoverPoint}
+        open={hoverOpen}
+        onDismiss={closehover}
+        onPointerEnter={cancelhoverTimers}
+        onPointerLeave={schedulehoverClose}
       />
     </>
   )
